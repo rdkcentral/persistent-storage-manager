@@ -293,10 +293,17 @@ static int getParameterValues_rbus(rbusObject_t inParams, rbusObject_t outParams
     }
 
     result = getParameterValues(0, parameterNames, param_size, &size, &val , NULL);
-    if (result)
+    //Explicitly check CCSP_SUCCESS and non-NULL val to avoid processing invalid parameter values
+    if (result == CCSP_SUCCESS && val != NULL)
     {
         for(i = 0; i < size; i++)
         {
+            //Guard against NULL parameterValue before invoking rbusValue_SetParamVal to prevent SIGSEGV
+            if(!val[i] || !val[i]->parameterValue)
+            {
+                CcspTraceError(("%s - val[%d] or parameterValue is NULL\n",__func__,i));
+                continue;
+            }
             rbusValue_Init(&value);
             if(true == rbusValue_SetParamVal(value, (ULONG)val[i]->type, val[i]->parameterValue))
             {
