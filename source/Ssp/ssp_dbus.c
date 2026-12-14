@@ -689,6 +689,12 @@ int  getParameterValues(
         int bComm = 0;
         unsigned int k= 0;
 
+        if (parameterNames[i] == NULL)
+        {
+            ret = CCSP_FAILURE;
+            goto EXIT;
+        }
+
         for ( k = 1; k < sizeof(NamespacePsm)/sizeof(name_spaceType_t); k++ )
         {
             //Use strlen() instead of sizeof() to get actual string length for accurate namespace comparison
