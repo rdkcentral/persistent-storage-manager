@@ -689,11 +689,18 @@ int  getParameterValues(
         int bComm = 0;
         unsigned int k= 0;
 
+        if (parameterNames[i] == NULL)
+        {
+            ret = CCSP_FAILURE;
+            goto EXIT;
+        }
+
         for ( k = 1; k < sizeof(NamespacePsm)/sizeof(name_spaceType_t); k++ )
         {
-            rc = strcmp_s(parameterNames[i], sizeof(parameterNames[i]), NamespacePsm[k].name_space, &ind);
-	    ERR_CHK(rc);
-	    if((rc == EOK) && (ind == 0))
+            //Use strlen() instead of sizeof() to get actual string length for accurate namespace comparison
+            rc = strcmp_s(parameterNames[i], strlen(parameterNames[i]), NamespacePsm[k].name_space, &ind);
+            ERR_CHK(rc);
+            if((rc == EOK) && (ind == 0))
             {
                 returnStatus = getCommParam(parameterNames[i], &pParameterValue);
 
@@ -1578,6 +1585,13 @@ int PsmDbusInit()
     }
 
     CCSP_Message_Bus_Init(CName, CCSP_MSG_BUS_CFG, &bus_handle,(CCSP_MESSAGE_BUS_MALLOC) Ansc_AllocateMemory_Callback, Ansc_FreeMemory_Callback);
+    //Validate bus_handle before proceeding to prevent NULL dereference when D-Bus initialization fails
+    if (bus_handle == NULL)
+    {
+        CcspTraceError(("%s: CCSP_Message_Bus_Init failed, bus_handle is NULL\n", __FUNCTION__));
+        return -1;
+    }
+
     g_psmHealth = CCSP_COMMON_COMPONENT_HEALTH_Yellow;
     /* Wait for CR ready */
     waitConditionReady(bus_handle, CrName, CCSP_DBUS_PATH_CR, CName);
